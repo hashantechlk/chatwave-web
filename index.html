@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatWave Web</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { font: 15px system-ui, sans-serif; background: #0b141a; color: #e9edef; height: 100dvh; overflow: hidden }
+  [hidden] { display: none !important }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit }
+  #pair { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center }
+  #code { font: 600 clamp(28px, 9vw, 46px) ui-monospace, monospace; letter-spacing: 4px; background: #202c33; padding: 18px 26px; border-radius: 14px }
+  .dim { color: #8696a0 }
+  #app { display: grid; grid-template-columns: minmax(280px, 32%) 1fr; height: 100% }
+  aside, main { display: flex; flex-direction: column; min-height: 0; min-width: 0 }
+  aside { border-right: 1px solid #222d34; background: #111b21 }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #202c33; min-height: 60px }
+  header b { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+  #status { font-size: 12px; padding: 6px 14px; background: #4a3b12 }
+  #list, #messages { overflow-y: auto; flex: 1 }
+  .chat { display: flex; gap: 12px; width: 100%; padding: 11px 14px; text-align: left; align-items: center; border-bottom: 1px solid #222d34 }
+  .chat.on, .chat:hover { background: #2a3942 }
+  .face { width: 44px; height: 44px; border-radius: 50%; background: #2a9df4; display: grid; place-items: center; font-weight: 700; flex: none }
+  .mid { flex: 1; min-width: 0 }
+  .mid div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+  .badge { background: #00a884; color: #0b141a; border-radius: 10px; padding: 0 7px; font-size: 12px; font-weight: 700 }
+  #messages { padding: 16px 6%; display: flex; flex-direction: column; gap: 4px }
+  .msg { max-width: 75%; padding: 7px 11px; border-radius: 10px; background: #202c33; align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere }
+  .msg.mine { align-self: flex-end; background: #005c4b }
+  .msg .who { color: #53bdeb; font-size: 12px; font-weight: 700 }
+  .msg time { font-size: 11px; color: #8696a0; margin-left: 10px; float: right; margin-top: 5px }
+  form { display: flex; gap: 8px; padding: 10px; background: #202c33 }
+  textarea { flex: 1; resize: none; font: inherit; color: inherit; background: #2a3942; border: 0; border-radius: 20px; padding: 10px 16px }
+  form button { background: #00a884; border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center }
+  #empty { margin: auto }
+  #back { display: none }
+  @media (max-width: 700px) {
+    #app { grid-template-columns: 1fr }
+    #app main, #app.open aside { display: none }
+    #app.open main { display: flex }
+    #back { display: block }
+  }
+</style>
+</head>
+<body>
+<section id="pair">
+  <h2>Link with your phone</h2>
+  <div id="code">....</div>
+  <p class="dim">On your phone: ChatWave &rarr; Settings &rarr; Linked devices &rarr; type this code.<br>Never send this code to anyone.</p>
+  <p id="error" class="dim"></p>
+  <button id="again" class="dim">Get a new code</button>
+</section>
+<div id="app" hidden>
+  <aside>
+    <header><b>ChatWave</b><button id="logout">Log out</button></header>
+    <div id="status" hidden>Your phone looks offline. Messages wait until it is back.</div>
+    <div id="list"></div>
+  </aside>
+  <main>
+    <header><button id="back" aria-label="Back">&larr;</button><b id="title"></b></header>
+    <div id="messages"><p id="empty" class="dim">Pick a chat</p></div>
+    <form id="send" hidden>
+      <textarea id="text" rows="1" maxlength="4000" placeholder="Message"></textarea>
+      <button aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0b141a"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+    </form>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
