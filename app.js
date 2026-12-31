@@ -54,20 +54,33 @@ function element(tag, className, text) {
 
 const time = at => at ? new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
 
+let filter = "all";
+const colors = ["#e17076", "#5ba84e", "#4d97c9", "#8b7bd8", "#d9639a", "#d98a3d"];
+const color = id => colors[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % colors.length];
+function paint(face, chat) {
+  face.textContent = chat.name.slice(0, 1).toUpperCase();
+  face.style.background = color(chat.id);
+  return face;
+}
+
 function drawList() {
-  $("list").replaceChildren(...chats.map(chat => {
+  const query = $("search").value.trim().toLowerCase();
+  const shown = chats.filter(c => c.name.toLowerCase().includes(query) && (filter === "all" || (c.unread && c.id !== current)));
+  $("list").replaceChildren(...shown.map(chat => {
     const row = element("button", "chat" + (chat.id === current ? " on" : ""));
     const mid = element("div", "mid");
     mid.append(element("div", "", chat.name), element("div", "dim", chat.last));
-    const side = element("div");
+    const side = element("div", "side");
     side.append(element("div", "dim", time(chat.at)));
     if (chat.unread && chat.id !== current) side.append(element("span", "badge", chat.unread));
-    row.append(element("div", "face", chat.name.slice(0, 1).toUpperCase()), mid, side);
+    row.append(paint(element("div", "face"), chat), mid, side);
     row.onclick = () => show(chat.id);
     return row;
   }));
+  if (!shown.length) $("list").append(element("p", "chat dim", query ? "No chats found" : filter === "unread" ? "No unread chats" : "No chats yet"));
   const chat = chats.find(c => c.id === current);
-  $("title").textContent = chat ? chat.name : "";
+  $("head").hidden = !chat;
+  if (chat) { $("title").textContent = chat.name; paint($("face"), chat); }
 }
 
 function show(id) {
@@ -84,11 +97,19 @@ function show(id) {
     if (current !== id) return;
     const box = $("messages");
     const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || newest === null;
-    box.replaceChildren(...list.map(m => {
-      const bubble = element("div", "msg" + (m.mine ? " mine" : ""));
-      if (m.who && !m.mine) bubble.append(element("div", "who", m.who));
+    let day = "", sender = "";
+    box.replaceChildren(...list.flatMap(m => {
+      const nodes = [];
+      const date = m.at ? new Date(m.at).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" }) : day;
+      if (date !== day) { day = date; sender = ""; nodes.push(element("div", "day", date)); }
+      const from = m.mine ? "me" : "them:" + (m.who || "");
+      const first = from !== sender;
+      sender = from;
+      const bubble = element("div", "msg" + (m.mine ? " mine" : "") + (first ? " first" : ""));
+      if (m.who && !m.mine && first) bubble.append(element("div", "who", m.who));
       bubble.append(element("span", "", m.text), element("time", "", time(m.at)));
-      return bubble;
+      nodes.push(bubble);
+      return nodes;
     }));
     const last = list.at(-1);
     if (atEnd) box.scrollTop = box.scrollHeight;
@@ -165,7 +186,17 @@ $("send").onsubmit = async e => {
 $("text").onkeydown = e => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("send").requestSubmit(); }
 };
-$("back").onclick = () => { $("app").classList.remove("open"); current = null; if (pageStop) pageStop(); drawList(); };
+$("back").onclick = () => { $("app").classList.remove("open"); current = null; if (pageStop) pageStop(); $("send").hidden = true; $("messages").replaceChildren(); drawList(); };
+$("search").oninput = drawList;
+$("filters").onclick = e => {
+  if (!e.target.dataset.f) return;
+  filter = e.target.dataset.f;
+  for (const b of $("filters").children) b.classList.toggle("on", b === e.target);
+  drawList();
+};
+const look = theme => document.documentElement.dataset.theme = theme;
+look(localStorage.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+document.querySelector(".theme").onclick = () => look(localStorage.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 $("again").onclick = newCode;
 $("logout").onclick = async () => {
   linked = false;
